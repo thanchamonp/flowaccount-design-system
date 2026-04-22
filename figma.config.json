@@ -1,0 +1,9 @@
+{
+  "codeConnect": {
+    "parser": "react",
+    "include": ["stories/**/*.figma.ts"],
+    "importPaths": {
+      "stories/*": "@flowaccount/design-system"
+    }
+  }
+}

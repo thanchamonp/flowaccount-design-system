@@ -1,0 +1,13 @@
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "ใบเสนอราคา - FlowAccount",
+};
+
+export default function QuotationLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  return children;
+}
