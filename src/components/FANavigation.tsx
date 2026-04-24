@@ -175,7 +175,7 @@ export const FANavigation = ({
     <div
       style={{
         width: 50,
-        height: 800,
+        height: '100vh',
         padding: '20px 0',
         boxSizing: 'border-box',
         background: '#2898cb',

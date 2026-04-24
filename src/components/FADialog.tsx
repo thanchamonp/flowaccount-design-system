@@ -71,17 +71,6 @@ export const FADialogBox = ({
         gap: 40,
         position: 'relative',
       }}>
-        {/* Close button */}
-        <button
-          type="button"
-          onClick={onClose}
-          style={{
-            position: 'absolute', top: 20, right: 16,
-            background: 'none', border: 'none', cursor: 'pointer', padding: 0,
-          }}
-        >
-          <CloseIcon />
-        </button>
         {/* Text content */}
         <div style={{
           width: 560,
@@ -109,8 +98,19 @@ export const FADialogBox = ({
             </p>
           )}
         </div>
+        {/* Close button */}
+        <button
+          type="button"
+          onClick={onClose}
+          style={{
+            position: 'absolute', top: 20, right: 16,
+            background: 'none', border: 'none', cursor: 'pointer', padding: 0,
+          }}
+        >
+          <CloseIcon />
+        </button>
         {/* Button area */}
-        <div style={{ width: 560, display: 'flex', flexDirection: 'column' }}>
+        <div style={{ width: '100%', display: 'flex', flexDirection: 'column' }}>
           <div style={{ height: 1, background: '#e6e9ee' }} />
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', paddingTop: 8 }}>
             <button

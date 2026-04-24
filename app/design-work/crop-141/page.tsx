@@ -1,6 +1,6 @@
 'use client';
 
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { FANavigation } from '../../../src/components/FANavigation';
 import {
   LogoFlowAccount,
@@ -8,6 +8,7 @@ import {
   midItems,
   bottomItems,
 } from '../../../src/components/FANavigationIcons';
+import { FAButton } from '../../../src/components/FAButton';
 
 const resetCSS = `
   .dashboard-page svg {
@@ -15,10 +16,29 @@ const resetCSS = `
     box-sizing: content-box !important;
   }
   .carousel-scroll::-webkit-scrollbar { display: none; }
+  @keyframes bellRing {
+    0%   { transform: rotate(0deg); }
+    0.5% { transform: rotate(15deg); }
+    1.25%{ transform: rotate(-15deg); }
+    2%   { transform: rotate(15deg); }
+    2.75%{ transform: rotate(-8deg); }
+    3.5% { transform: rotate(5deg); }
+    4.25%{ transform: rotate(-2deg); }
+    5%   { transform: rotate(0deg); }
+    100% { transform: rotate(0deg); }
+  }
+  @keyframes notifSlideDown {
+    from { transform: translateY(-100%); opacity: 0; }
+    to   { transform: translateY(0); opacity: 1; }
+  }
+  @keyframes overlayFadeIn {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+  }
 `;
 
-const font = "'CS ChatThaiUI', Sarabun, sans-serif";
-const fontH = "'Prompt', sans-serif";
+const font = 'Sarabun, sans-serif';
+const fontH = 'Prompt, sans-serif';
 
 // ─── Icons ─────────────────────────────────────────────────
 
@@ -65,12 +85,6 @@ const QuestionIcon = () => (
   </svg>
 );
 
-const ArrowCircleUpIcon = ({ color = '#2898cb' }: { color?: string }) => (
-  <svg width={16} height={16} viewBox="0 0 16 16" fill="none">
-    <circle cx="8" cy="8" r="7" stroke={color} strokeWidth={1.2} />
-    <path d="M8 11V5M5.5 7.5L8 5l2.5 2.5" stroke={color} strokeWidth={1.3} strokeLinecap="round" strokeLinejoin="round" />
-  </svg>
-);
 
 const FilterIcon = () => (
   <svg width={12} height={9} viewBox="0 0 12 9" fill="none">
@@ -257,162 +271,342 @@ const DonutChart = () => {
   );
 };
 
-// ─── Notification Bar — Design System Colors ─────────────
-// Adjust these to match your design system
-const notif = {
-  // Control bar (from Figma)
-  controlBg: '#FFFFFF',        // White
-  controlBorder: '#E6E9EE',   // Border/1 (Gray/300)
-  controlText: '#434A54',     // Gray/700 (Text/Secondary)
-  controlBtnBg: '#FEA000',   // Others/Orange
-  controlBtnBorder: '#EA9300',
-  controlBorderBottom: '#E6E9EE',  // Border/1 (Gray/300)
-  // Variations
-  bg: '#434A54',              // Gray/700
-  text: '#FFCF55',            // Yellow/400
-  btnBg: '#FFCF55',           // Yellow/400
-  btnText: '#000000',         // Base/Black
-  linkColor: '#FFCF55',       // Yellow/400
+// ─── Notification Bar ─────────────────────────────────────
+
+const ideation1Lang = {
+  en: {
+    message: 'Your package will end in 17 days.',
+    btnBold: 'Click',
+    btnRest: ' to Renew Package',
+    dismiss: 'Remind me later',
+  },
+  th: {
+    message: 'แพคเกจของคุณ จะหมดอายุภายใน 17 วัน',
+    btnBold: 'กด',
+    btnRest: ' เพื่อต่ออายุแพคเกจ',
+    dismiss: 'เตือนฉันภายหลัง',
+  },
 };
 
-const NotifControl = () => {
-  const [renewHover, setRenewHover] = useState(false);
-  return (
-    <div style={{
-      background: notif.controlBg, padding: '8px 0',
-      display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 10,
-      border: `1px solid ${notif.controlBorder}`,
-      borderBottom: `2px solid ${notif.controlBorderBottom}`,
-    }}>
-      <span style={{ fontFamily: font, fontSize: 15, lineHeight: '22.95px', color: notif.controlText }}>
-        Your package will end in 17 days. Click to Renew.
-      </span>
-      <button
-        onMouseEnter={() => setRenewHover(true)}
-        onMouseLeave={() => setRenewHover(false)}
-        style={{
-          fontFamily: font, fontSize: 12, color: '#fff',
-          background: renewHover ? '#EA9300' : notif.controlBtnBg,
-          border: `1px solid ${notif.controlBtnBorder}`,
-          borderRadius: 5, padding: '0 12px', height: 25, cursor: 'pointer',
-          display: 'flex', alignItems: 'center', gap: 5,
-          transition: 'background 0.15s, border-color 0.15s',
-        }}>
-        <span style={{ fontSize: 12 }}>♥</span> Renew Package
-      </button>
-    </div>
-  );
+const ideation1Themes = {
+  golden: {
+    background: "url(/crop-141-bar-bg.png) center / cover",
+    boxShadow: '0px 4px 8.9px 0px #ffe4a1',
+    bellTextShadow: '0px 0px 5.7px #d18400',
+    btnColor: '#FEA000',
+    btnBorder: '1px solid #ffd58f',
+    btnHoverBg: '#fff9eb',
+    bellType: 'emoji' as const,
+  },
+  blue: {
+    background: '#4fc0e8',
+    boxShadow: '4px 1px 17.2px 0px rgba(79,192,232,0.5)',
+    bellTextShadow: '0px 0px 5.7px #0aabe4',
+    btnColor: '#2697cb',
+    btnBorder: '1px solid #9ad9ff',
+    btnHoverBg: '#e8f6fc',
+    bellType: 'emoji' as const,
+  },
+  goldenBell: {
+    background: "url(/crop-141-bar-bg.png) center / cover",
+    boxShadow: '0px 4px 8.9px 0px #ffe4a1',
+    bellTextShadow: '0px 0px 5.7px #d18400',
+    btnColor: '#FEA000',
+    btnBorder: '1px solid #ffd58f',
+    btnHoverBg: '#fff9eb',
+    bellType: 'graphic' as const,
+    bellGlow: '#ffb840',
+  },
+  blueBell: {
+    background: '#4fc0e8',
+    boxShadow: '4px 2px 17.2px 0px rgba(79,192,232,0.5)',
+    bellTextShadow: '0px 0px 5.7px #0aabe4',
+    btnColor: '#2697cb',
+    btnBorder: '1px solid #4fc0e8',
+    btnHoverBg: '#e8f6fc',
+    bellType: 'graphic' as const,
+    bellGlow: '#7dd4f0',
+  },
 };
 
-const NotifV1 = () => {
+type Ideation1Theme = keyof typeof ideation1Themes;
+
+const BellGraphic = ({ glow = '#ffb840' }: { glow?: string }) => (
+  <div style={{
+    position: 'relative', width: 20, height: 22, display: 'inline-block',
+    transformOrigin: 'top center',
+    animation: 'bellRing 20s ease-in-out infinite',
+    filter: `drop-shadow(0px 0px 5.7px ${glow})`,
+  }}>
+    <img src="/crop-141-bell.svg" alt="" style={{ width: 20, height: 19, display: 'block' }} />
+    <img src="/crop-141-bell-dot.svg" alt="" style={{ width: 5, height: 5, position: 'absolute', left: 8, top: 17 }} />
+  </div>
+);
+
+const NotifIdeation1 = ({ visible, onDismiss, colorTheme, lang = 'en' }: { visible: boolean; onDismiss: () => void; colorTheme: Ideation1Theme; lang?: 'en' | 'th' }) => {
   const [renewHover, setRenewHover] = useState(false);
-  const [upgradeHover, setUpgradeHover] = useState(false);
+  const [remindHover, setRemindHover] = useState(false);
+  const t = ideation1Themes[colorTheme];
+  const l = ideation1Lang[lang];
+
+  if (!visible) return null;
+
   return (
     <div style={{
-      background: notif.controlBg, padding: '8px 16px',
+      background: t.background,
+      padding: '8px 16px 4px',
       display: 'flex', justifyContent: 'center', alignItems: 'center',
       position: 'relative',
-      border: `1px solid ${notif.controlBorder}`,
-      borderBottom: `2px solid ${notif.controlBorderBottom}`,
+      borderRadius: '8px 8px 0 0',
+      boxShadow: t.boxShadow,
+      animation: 'notifSlideDown 0.4s ease-out',
+      borderBottom: '1px solid rgba(255,255,255,0.3)',
     }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-        <span style={{ fontFamily: font, fontSize: 15, lineHeight: '22.95px', color: notif.controlText }}>
-          Your package will end in 17 days. Click to Renew.
+        {t.bellType === 'graphic' ? <BellGraphic glow={(t as any).bellGlow} /> : (
+        <span style={{
+          fontSize: 16, lineHeight: '22.95px',
+          textShadow: t.bellTextShadow,
+          display: 'inline-block',
+          transformOrigin: 'top center',
+          animation: 'bellRing 20s ease-in-out infinite',
+        }}>🔔</span>)}
+        <span style={{
+          fontFamily: font, fontSize: 14, lineHeight: '22.95px',
+          color: '#fff', fontWeight: 500,
+        }}>
+          {l.message}
         </span>
         <button
           onMouseEnter={() => setRenewHover(true)}
           onMouseLeave={() => setRenewHover(false)}
           style={{
-            fontFamily: font, fontSize: 14, color: '#fff',
-            background: renewHover ? '#EA9300' : notif.controlBtnBg,
-            border: renewHover ? '1px solid #EA9300' : '1px solid #FFECCD',
-            borderRadius: 5, padding: '4px 16px', cursor: 'pointer',
-            boxShadow: '0px 0px 4px 0px rgba(254,160,0,0.64)',
-            display: 'flex', alignItems: 'center', gap: 4,
-            transition: 'background 0.15s, border-color 0.15s',
+            fontFamily: font, fontSize: 12, fontWeight: 400, fontStyle: 'normal',
+            lineHeight: 'normal', color: t.btnColor,
+            background: renewHover ? t.btnHoverBg : '#fff',
+            border: t.btnBorder,
+            borderRadius: 16, padding: '6px 16px', cursor: 'pointer',
+            boxShadow: '0px 0px 4px 0px rgba(154,154,154,0.64)',
+            display: 'flex', alignItems: 'center',
+            transition: 'background 0.15s',
+            whiteSpace: 'nowrap',
           }}>
-          <span style={{ fontSize: 12 }}>♥</span> Renew Package
+          <span style={{ fontWeight: 600 }}>{l.btnBold}</span>&nbsp;{l.btnRest}
         </button>
       </div>
       <a
-        href="#" onClick={(e) => e.preventDefault()}
-        onMouseEnter={() => setUpgradeHover(true)}
-        onMouseLeave={() => setUpgradeHover(false)}
+        href="#" onClick={(e) => { e.preventDefault(); onDismiss(); }}
+        onMouseEnter={() => setRemindHover(true)}
+        onMouseLeave={() => setRemindHover(false)}
         style={{
-          position: 'absolute', right: 40,
-          display: 'flex', alignItems: 'center', gap: 5,
-          fontFamily: font, fontSize: 14, lineHeight: '22.95px',
-          color: upgradeHover ? '#1a84b5' : '#2898cb',
-          textDecoration: 'none', cursor: 'pointer',
+          position: 'absolute', right: 60,
+          fontFamily: font, fontSize: 12, lineHeight: '22.95px',
+          color: remindHover ? '#fff' : '#fff9eb',
+          textDecoration: 'underline', cursor: 'pointer',
+          padding: '2px 8px', borderRadius: 16,
           transition: 'color 0.15s',
+          whiteSpace: 'nowrap',
         }}>
-        <ArrowCircleUpIcon color={upgradeHover ? '#1a84b5' : '#2898cb'} /> Upgrade Package
+        {l.dismiss}
       </a>
     </div>
   );
 };
 
-const ExternalLinkIcon = ({ color = '#FFA102' }: { color?: string }) => (
-  <svg width={16} height={16} viewBox="0 0 16 16" fill="none" style={{ flexShrink: 0 }}>
-    <path d="M12 8.667v4A1.333 1.333 0 0110.667 14H3.333A1.333 1.333 0 012 12.667V5.333A1.333 1.333 0 013.333 4h4M10 2h4v4M6.667 9.333L14 2" stroke={color} strokeWidth={1.2} strokeLinecap="round" strokeLinejoin="round" />
-  </svg>
-);
+const ideation2Themes = {
+  blue: {
+    border: '1px solid #ccd0d9',
+    boxShadow: '0px 5px 7.9px 0px rgba(224,224,224,0.25)',
+    btnBg: '#4fc0e8',
+    btnHoverBg: '#3fb5dd',
+    btnShadow: '0px 2px 4px 0px rgba(137,137,137,0.25)',
+    bellGlow: 'rgba(0,0,0,0.1)',
+  },
+  orange: {
+    border: '1px solid #ffeac6',
+    boxShadow: '0px 4px 10.5px 0px #fff1d8',
+    btnBg: '#ffb700',
+    btnHoverBg: '#f0ac00',
+    btnShadow: '0px 0px 4px 0px #ffe4a1',
+    bellGlow: 'transparent',
+  },
+};
 
-const NotifV2 = () => {
+type Ideation2Theme = keyof typeof ideation2Themes;
+
+const ideation2Lang = {
+  en: {
+    message: 'Your package will end in 17 days.',
+    btn: 'Click to Renew Package',
+    dismiss: 'Remind me later',
+  },
+  th: {
+    message: 'แพคเกจของคุณ จะหมดอายุภายใน 17 วัน',
+    btn: 'กด เพื่อต่ออายุแพคเกจ',
+    dismiss: 'เตือนฉันภายหลัง',
+  },
+};
+
+const NotifIdeation2 = ({ visible, onDismiss, lang = 'en', colorTheme = 'blue' }: { visible: boolean; onDismiss: () => void; lang?: 'en' | 'th'; colorTheme?: Ideation2Theme }) => {
   const [renewHover, setRenewHover] = useState(false);
-  const [upgradeHover, setUpgradeHover] = useState(false);
+  const [remindHover, setRemindHover] = useState(false);
+  const l = ideation2Lang[lang];
+  const t = ideation2Themes[colorTheme];
+
+  if (!visible) return null;
+
   return (
     <div style={{
-      background: notif.controlBg, padding: '8px 16px',
+      background: '#fff',
+      borderLeft: t.border,
+      borderRight: t.border,
+      borderBottom: t.border,
+      borderTop: 'none',
+      padding: '8px 16px',
       display: 'flex', justifyContent: 'center', alignItems: 'center',
       position: 'relative',
-      border: `1px solid ${notif.controlBorder}`,
-      borderBottom: `2px solid ${notif.controlBorderBottom}`,
+      borderRadius: '8px 8px 0 0',
+      boxShadow: t.boxShadow,
+      animation: 'notifSlideDown 0.4s ease-out',
     }}>
-      <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-        <span style={{ fontFamily: font, fontSize: 15, lineHeight: '22.95px', color: notif.controlText }}>
-          Your package will end in 17 days.
+      <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+        <BellGraphic glow={t.bellGlow} />
+        <span style={{
+          fontFamily: font, fontSize: 14, lineHeight: '22.95px',
+          color: '#5d5d5d', fontWeight: 500,
+        }}>
+          {l.message}
         </span>
-        <a
-          href="#" onClick={(e) => e.preventDefault()}
+        <button
           onMouseEnter={() => setRenewHover(true)}
           onMouseLeave={() => setRenewHover(false)}
           style={{
-            fontFamily: font, fontSize: 15, lineHeight: '22.95px',
-            color: renewHover ? '#EA9300' : '#FFA102',
-            textDecoration: 'underline', cursor: 'pointer',
-            display: 'flex', alignItems: 'center', gap: 4,
-            transition: 'color 0.15s',
+            fontFamily: font, fontSize: 12, fontWeight: 400, fontStyle: 'normal',
+            lineHeight: 'normal', color: '#fff',
+            background: renewHover ? t.btnHoverBg : t.btnBg,
+            border: '1px solid #f0f0f0',
+            borderRadius: 16, padding: '6px 16px', cursor: 'pointer',
+            boxShadow: t.btnShadow,
+            display: 'flex', alignItems: 'center',
+            transition: 'background 0.15s',
+            whiteSpace: 'nowrap',
           }}>
-          Click to Renew Package <ExternalLinkIcon color={renewHover ? '#EA9300' : '#FFA102'} />
-        </a>
+          {l.btn}
+        </button>
       </div>
       <a
-        href="#" onClick={(e) => e.preventDefault()}
-        onMouseEnter={() => setUpgradeHover(true)}
-        onMouseLeave={() => setUpgradeHover(false)}
+        href="#" onClick={(e) => { e.preventDefault(); onDismiss(); }}
+        onMouseEnter={() => setRemindHover(true)}
+        onMouseLeave={() => setRemindHover(false)}
         style={{
-          position: 'absolute', right: 40,
-          display: 'flex', alignItems: 'center', gap: 5,
-          fontFamily: font, fontSize: 14, lineHeight: '22.95px',
-          color: upgradeHover ? '#1a84b5' : '#2898cb',
-          textDecoration: 'none', cursor: 'pointer',
+          position: 'absolute', right: 60,
+          fontFamily: font, fontSize: 12, lineHeight: '22.95px',
+          color: remindHover ? '#434a54' : '#646e7a',
+          textDecoration: 'underline', cursor: 'pointer',
+          padding: '2px 8px', borderRadius: 16,
           transition: 'color 0.15s',
+          whiteSpace: 'nowrap',
         }}>
-        <ArrowCircleUpIcon color={upgradeHover ? '#1a84b5' : '#2898cb'} /> Upgrade Package
+        {l.dismiss}
       </a>
     </div>
   );
 };
+
+const NotifControl = () => {
+  const [renewHover, setRenewHover] = useState(false);
+  const [upgradeHover, setUpgradeHover] = useState(false);
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4 }}>
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: '100%', position: 'relative', padding: '4px 16px' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+          <span style={{
+            fontFamily: "'CS ChatThaiUI', Sarabun, sans-serif", fontSize: 15,
+            lineHeight: '22.95px', color: '#000', whiteSpace: 'nowrap',
+          }}>
+            แพ็กเกจการใช้งานของคุณหมดอายุแล้ว
+          </span>
+          <button
+            onMouseEnter={() => setRenewHover(true)}
+            onMouseLeave={() => setRenewHover(false)}
+            style={{
+              fontFamily: "'CS ChatThaiUI', Sarabun, sans-serif", fontSize: 12,
+              color: '#fff', lineHeight: 'normal',
+              background: renewHover ? '#EA9300' : '#FEA000',
+              border: '1px solid #EA9300',
+              borderRadius: 5, padding: '0 12px', height: 25, cursor: 'pointer',
+              display: 'flex', alignItems: 'center', gap: 5,
+              transition: 'background 0.15s',
+              whiteSpace: 'nowrap',
+            }}>
+            <span style={{ fontSize: 12 }}>♥</span> ต่ออายุแพ็กเกจ
+          </button>
+        </div>
+        <a
+          href="#" onClick={(e) => e.preventDefault()}
+          onMouseEnter={() => setUpgradeHover(true)}
+          onMouseLeave={() => setUpgradeHover(false)}
+          style={{
+            position: 'absolute', right: 24,
+            display: 'flex', alignItems: 'center', gap: 5,
+            fontFamily: "'CS ChatThaiUI', Sarabun, sans-serif", fontSize: 14,
+            color: upgradeHover ? '#1a84b5' : '#2898cb',
+            textDecoration: 'none', cursor: 'pointer',
+            transition: 'color 0.15s',
+          }}>
+          อัปเกรดแพ็กเกจ
+        </a>
+      </div>
+      <div style={{ height: 1, width: '100%', background: '#e6e9ee' }} />
+    </div>
+  );
+};
+
 
 // ─── Page ──────────────────────────────────────────────────
 
 export default function CROP141Page() {
   const carouselRef = useRef<HTMLDivElement>(null);
-  const [variation, setVariation] = useState<'control' | 'v1' | 'v2'>('control');
+  const [variation, setVariation] = useState<'control' | 'ideation1' | 'ideation2'>('control');
+  const [ideation1Color, setIdeation1Color] = useState<Ideation1Theme>('golden');
+  const [ideation1Lang, setIdeation1Lang] = useState<'en' | 'th'>('en');
+  const [ideation2Color, setIdeation2Color] = useState<Ideation2Theme>('blue');
+  const [ideation1Visible, setIdeation1Visible] = useState(false);
+  const [showOverlay, setShowOverlay] = useState(false);
+  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const lastScrollTop = useRef(0);
+
+  const handleDismiss = () => {
+    setShowOverlay(true);
+    setIdeation1Visible(false);
+  };
+
+  useEffect(() => {
+    if (variation === 'ideation1' || variation === 'ideation2') {
+      setIdeation1Visible(false);
+      setShowOverlay(false);
+      timerRef.current = setTimeout(() => setIdeation1Visible(true), 5000);
+      return () => { if (timerRef.current) clearTimeout(timerRef.current); };
+    }
+  }, [variation]);
+
+  useEffect(() => {
+    const el = scrollRef.current;
+    if (!el || (variation !== 'ideation1' && variation !== 'ideation2')) return;
+    const onScroll = () => {
+      const st = el.scrollTop;
+      if (st > lastScrollTop.current && st > 30) {
+        setIdeation1Visible(false);
+      }
+      lastScrollTop.current = st;
+    };
+    el.addEventListener('scroll', onScroll);
+    return () => el.removeEventListener('scroll', onScroll);
+  }, [variation]);
 
   return (
-    <div className="dashboard-page" style={{ display: 'flex', width: 1200, height: 800, fontFamily: font, background: '#f6f7f8', margin: '0 auto', overflow: 'hidden' }}>
+    <div className="dashboard-page" style={{ display: 'flex', width: '100vw', height: '100vh', fontFamily: font, background: '#f6f7f8', overflow: 'hidden' }}>
       <style dangerouslySetInnerHTML={{ __html: resetCSS }} />
 
       {/* Left Nav */}
@@ -427,42 +621,62 @@ export default function CROP141Page() {
       {/* Main */}
       <div style={{ flex: 1, display: 'flex', flexDirection: 'column', minWidth: 0 }}>
 
-        {/* ── Variation Switcher ── */}
-        <div style={{
-          background: '#1a1a2e', padding: '8px 32px',
-          display: 'flex', alignItems: 'center', gap: 12,
-          fontFamily: fontH, fontSize: 13,
-        }}>
-          <span style={{ color: '#888', marginRight: 8 }}>CROP-141 Wireframe:</span>
-          {(['control', 'v1', 'v2'] as const).map((v) => (
-            <button
-              key={v}
-              onClick={() => setVariation(v)}
-              style={{
-                fontFamily: fontH, fontSize: 12, cursor: 'pointer',
-                padding: '4px 12px', borderRadius: 4, border: 'none',
-                background: variation === v ? '#f5a623' : '#333',
-                color: variation === v ? '#000' : '#aaa',
-                fontWeight: variation === v ? 600 : 400,
-              }}
-            >
-              {v === 'control' ? 'Control (A) — Current' : v === 'v1' ? 'Variation 1 (B) — Bigger Button' : 'Variation 2 (C) — Text Link'}
-            </button>
-          ))}
-        </div>
-
         {/* ── Content area (notification + scrollable) ── */}
-        <div style={{ flex: 1, display: 'flex', flexDirection: 'column', position: 'relative', minWidth: 0 }}>
+        <div style={{ flex: 1, display: 'flex', flexDirection: 'column', position: 'relative', minWidth: 0, minHeight: 0, overflow: 'hidden' }}>
           <div style={{ position: 'absolute', top: 12, right: 16, zIndex: 10, cursor: 'pointer' }}>
             <QuestionIcon />
           </div>
 
           {/* ── Notification Bar ── */}
           {variation === 'control' && <NotifControl />}
-          {variation === 'v1' && <NotifV1 />}
-          {variation === 'v2' && <NotifV2 />}
+          {variation === 'ideation1' && <NotifIdeation1 visible={ideation1Visible} onDismiss={handleDismiss} colorTheme={ideation1Color} lang={ideation1Lang} />}
+          {variation === 'ideation2' && <NotifIdeation2 visible={ideation1Visible} onDismiss={handleDismiss} lang={ideation1Lang} colorTheme={ideation2Color} />}
 
-        <div style={{ flex: 1, overflow: 'auto', background: '#fff' }}>
+        {showOverlay && (
+          <div style={{
+            position: 'absolute', inset: 0, zIndex: 5,
+            background: 'rgba(0,0,0,0.3)',
+            animation: 'overlayFadeIn 0.3s ease-out',
+            display: 'flex', alignItems: 'center', justifyContent: 'center',
+          }}>
+            <div style={{ borderRadius: 16, border: '1px solid #ccd0d9', overflow: 'hidden', width: 427 }}>
+              <div style={{ height: 10, background: '#2898cb', borderRadius: '5px 5px 0 0' }} />
+              <div style={{
+                background: '#fff', borderRadius: '0 0 5px 5px',
+                boxShadow: '0px 3px 10px rgba(0,0,0,0.1)',
+                display: 'flex', flexDirection: 'column', alignItems: 'center',
+                padding: '30px 20px 10px', gap: 30,
+              }}>
+                <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12, textAlign: 'center', width: 377 }}>
+                  <p style={{ fontFamily: fontH, fontSize: 20, lineHeight: '30px', color: '#2898cb', margin: 0 }}>
+                    {ideation1Lang === 'en' ? 'Are you sure?' : 'คุณแน่ใจหรือไม่?'}
+                  </p>
+                  <p style={{ fontFamily: font, fontSize: 14, lineHeight: '22.95px', color: '#434a54', margin: 0 }}>
+                    {ideation1Lang === 'en'
+                      ? 'Your plan expires in 13 days. Renew now to keep full access to all your features and data.'
+                      : 'แพคเกจของคุณจะหมดอายุภายใน 13 วัน ต่ออายุตอนนี้เพื่อเข้าถึงฟีเจอร์และข้อมูลทั้งหมด'}
+                  </p>
+                </div>
+                <div style={{ width: '100%', display: 'flex', flexDirection: 'column' }}>
+                  <div style={{ height: 1, background: '#e6e9ee' }} />
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', paddingTop: 10 }}>
+                    <FAButton
+                      variant="outline-tertiary"
+                      label={ideation1Lang === 'en' ? 'Remind me later' : 'เตือนฉันภายหลัง'}
+                      onClick={() => setShowOverlay(false)}
+                    />
+                    <FAButton
+                      variant="primary"
+                      label={ideation1Lang === 'en' ? 'Renew Now' : 'ต่ออายุตอนนี้'}
+                      onClick={() => setShowOverlay(false)}
+                    />
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+        <div ref={scrollRef} style={{ flex: 1, overflow: 'auto', background: '#fff' }}>
           <div style={{ padding: '24px 32px 40px' }}>
 
             {/* Header */}
@@ -475,9 +689,12 @@ export default function CROP141Page() {
                   <span style={{ fontSize: 14, color: '#2898cb' }}>แสดงเพิ่มเติม</span>
                   <ChevronDownBlue />
                 </div>
-                <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+                <div
+                  onClick={() => setIdeation1Lang(ideation1Lang === 'en' ? 'th' : 'en')}
+                  style={{ display: 'flex', gap: 8, alignItems: 'center', cursor: 'pointer' }}
+                >
                   <FlagEN />
-                  <span style={{ fontSize: 15, color: '#646e7a' }}>EN</span>
+                  <span style={{ fontSize: 15, color: '#646e7a' }}>{ideation1Lang === 'en' ? 'EN' : 'TH'}</span>
                 </div>
                 <div style={{
                   display: 'flex', gap: 4, alignItems: 'center', height: 30,
@@ -700,6 +917,83 @@ export default function CROP141Page() {
           </div>
         </div>
         </div>{/* end content area */}
+
+        {/* ── Variation Switcher ── */}
+        <div style={{
+          background: '#1a1a2e', padding: '8px 32px',
+          display: 'flex', alignItems: 'center', gap: 12,
+          fontFamily: fontH, fontSize: 13,
+          flexShrink: 0,
+        }}>
+          <span style={{ color: '#888', marginRight: 8 }}>CROP-141 Wireframe:</span>
+          {([
+            { key: 'control' as const, label: 'Control (A) — Current' },
+            { key: 'ideation1' as const, label: 'Ideation 1 — Colored Bar' },
+            { key: 'ideation2' as const, label: 'Ideation 2 — White Bar' },
+          ]).map((v) => (
+            <button
+              key={v.key}
+              onClick={() => setVariation(v.key)}
+              style={{
+                fontFamily: fontH, fontSize: 12, cursor: 'pointer',
+                padding: '4px 12px', borderRadius: 4, border: 'none',
+                background: variation === v.key ? '#f5a623' : '#333',
+                color: variation === v.key ? '#000' : '#aaa',
+                fontWeight: variation === v.key ? 600 : 400,
+              }}
+            >
+              {v.label}
+            </button>
+          ))}
+          {variation === 'ideation1' && (
+            <>
+              <span style={{ color: '#555', marginLeft: 16, fontSize: 11 }}>Style:</span>
+              {([
+                { key: 'golden' as Ideation1Theme, label: 'Golden', activeBg: '#f5a623' },
+                { key: 'blue' as Ideation1Theme, label: 'Blue', activeBg: '#4fc0e8' },
+                { key: 'goldenBell' as Ideation1Theme, label: 'Golden + Bell', activeBg: '#f5a623' },
+                { key: 'blueBell' as Ideation1Theme, label: 'Blue + Bell', activeBg: '#4fc0e8' },
+              ]).map((c) => (
+                <button
+                  key={c.key}
+                  onClick={() => { setIdeation1Color(c.key); setIdeation1Visible(false); setTimeout(() => setIdeation1Visible(true), 100); }}
+                  style={{
+                    fontFamily: fontH, fontSize: 11, cursor: 'pointer',
+                    padding: '3px 10px', borderRadius: 4, border: 'none',
+                    background: ideation1Color === c.key ? c.activeBg : '#333',
+                    color: ideation1Color === c.key ? '#000' : '#aaa',
+                    fontWeight: ideation1Color === c.key ? 600 : 400,
+                  }}
+                >
+                  {c.label}
+                </button>
+              ))}
+            </>
+          )}
+          {variation === 'ideation2' && (
+            <>
+              <span style={{ color: '#555', marginLeft: 16, fontSize: 11 }}>Style:</span>
+              {([
+                { key: 'blue' as Ideation2Theme, label: 'Blue', activeBg: '#4fc0e8' },
+                { key: 'orange' as Ideation2Theme, label: 'Orange', activeBg: '#ffb700' },
+              ]).map((c) => (
+                <button
+                  key={c.key}
+                  onClick={() => { setIdeation2Color(c.key); setIdeation1Visible(false); setTimeout(() => setIdeation1Visible(true), 100); }}
+                  style={{
+                    fontFamily: fontH, fontSize: 11, cursor: 'pointer',
+                    padding: '3px 10px', borderRadius: 4, border: 'none',
+                    background: ideation2Color === c.key ? c.activeBg : '#333',
+                    color: ideation2Color === c.key ? '#000' : '#aaa',
+                    fontWeight: ideation2Color === c.key ? 600 : 400,
+                  }}
+                >
+                  {c.label}
+                </button>
+              ))}
+            </>
+          )}
+        </div>
       </div>
     </div>
   );

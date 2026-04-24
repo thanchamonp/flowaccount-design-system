@@ -90,7 +90,7 @@ const EllipsisBtn = () => (
 
 const carouselItems = [
   { text: 'เปลี่ยนสีเอกสารในแบบคุณพร้อมใช้งานได้ทุกเอกสาร' },
-  { text: 'เปลี่ยนสีเอกสารในแบบคุณพร้อมใช้งานได้ทุกเอกสาร' },
+  { text: 'ฟังก์ชั่นเอกสาร' },
   { text: 'เปลี่ยนสีเอกสารในแบบคุณพร้อมใช้งานได้ทุกเอกสาร' },
   { text: 'เปลี่ยนสีเอกสารในแบบคุณพร้อมใช้งานได้ทุกเอกสาร' },
   { text: 'เปลี่ยนสีเอกสารในแบบคุณพร้อมใช้งานได้ทุกเอกสาร' },
@@ -212,7 +212,7 @@ export default function DashboardPage() {
         </div>
 
         <div style={{ flex: 1, overflow: 'auto', background: '#fff' }}>
-          <div style={{ padding: '24px 32px 40px' }}>
+          <div style={{ padding: 'clamp(16px, 2.5vw, 32px)', paddingBottom: 40 }}>
 
             {/* Header */}
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
@@ -256,9 +256,12 @@ export default function DashboardPage() {
               <div style={{ height: 1, background: '#e6e9ee', marginTop: 9 }} />
 
               {showCarousel && (
-                <div style={{ position: 'relative', marginTop: 12, marginRight: -32 }}>
-                  <button type="button" onClick={() => carouselRef.current?.scrollBy({ left: 340, behavior: 'smooth' })} style={{
-                    position: 'absolute', right: 18, top: 40, zIndex: 2,
+                <div style={{ position: 'relative', marginTop: 12 }}>
+                  <button type="button" onClick={() => {
+                    const el = carouselRef.current;
+                    if (el) el.scrollBy({ left: el.clientWidth * 0.7, behavior: 'smooth' });
+                  }} style={{
+                    position: 'absolute', right: 8, top: 40, zIndex: 2,
                     width: 36, height: 36, borderRadius: '50%',
                     background: '#fff', border: '1px solid #ccd0d9',
                     boxShadow: '0 2px 8px rgba(0,0,0,0.1)',
@@ -271,7 +274,7 @@ export default function DashboardPage() {
                   <div ref={carouselRef} className="carousel-scroll" style={{
                     display: 'flex', gap: 20, overflowX: 'auto', overflowY: 'hidden',
                     scrollBehavior: 'smooth', scrollbarWidth: 'none',
-                    paddingRight: 32, paddingBottom: 12,
+                    paddingBottom: 12,
                   }}>
                     {carouselItems.map((item, i) => {
                       const isHovered = hoveredIdx === i;
@@ -280,27 +283,36 @@ export default function DashboardPage() {
                           key={i}
                           onMouseEnter={() => setHoveredIdx(i)}
                           onMouseLeave={() => setHoveredIdx(null)}
-                          style={{ minWidth: 200, maxWidth: 200, flexShrink: 0, cursor: 'pointer' }}
+                          style={{ width: 240, flexShrink: 0, cursor: 'pointer' }}
                         >
                           <div style={{
-                            width: 200, height: 130, borderRadius: 8, overflow: 'hidden',
+                            width: '100%', aspectRatio: '558 / 312', borderRadius: 8, overflow: 'hidden',
                             position: 'relative', background: '#dce3ea',
                             transform: isHovered ? 'translateY(-2px)' : 'none',
                             transition: 'transform 0.18s',
                           }}>
                             {i === 0 && (
-                              <div style={{
-                                position: 'absolute', top: 16, left: 0,
-                                width: 62, height: 17,
-                                background: '#f5a623', borderRadius: '0 4px 4px 0',
-                              }} />
+                              <img src="/bankrecon-card.png" alt="Bank reconciliation"
+                                style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' }} />
+                            )}
+                            {i === 1 && (
+                              <img src="/negativestock-card.png" alt="Negative stock settings"
+                                style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' }} />
+                            )}
+                            {i === 2 && (
+                              <img src="/mobilepos-card.png" alt="Mobile POS"
+                                style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' }} />
                             )}
                             {i === 3 && (
-                              <img src="/flowpayroll-card.png" alt="FlowPayroll"
+                              <img src="/autoimport-card.png" alt="Auto import sales"
                                 style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' }} />
                             )}
                             {i === 4 && (
-                              <img src="/autokey-card.png" alt="AutoKey"
+                              <img src="/flowpayroll-card-v2.png" alt="FlowPayroll"
+                                style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' }} />
+                            )}
+                            {i === 5 && (
+                              <img src="/autokey-card-v2.png" alt="AutoKey"
                                 style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' }} />
                             )}
                           </div>
@@ -321,11 +333,11 @@ export default function DashboardPage() {
             </div>
 
             {/* Charts row */}
-            <div style={{ display: 'flex', gap: 20, marginTop: 28 }}>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 20, marginTop: 28 }}>
 
               {/* Left: ยอดขายตามสินค้า */}
               <div style={{
-                flex: 1, background: '#fff', border: '1px solid #e8eaef',
+                flex: '1 1 380px', minWidth: 0, background: '#fff', border: '1px solid #e8eaef',
                 borderRadius: 10, boxShadow: '0px 3px 10px rgba(0,0,0,0.12)',
                 padding: '12px 0 24px', display: 'flex', flexDirection: 'column',
               }}>
@@ -363,7 +375,7 @@ export default function DashboardPage() {
 
               {/* Right: สรุปยอดเก็บเงิน */}
               <div style={{
-                flex: 1, background: '#fff', border: '1px solid #e8eaef',
+                flex: '1 1 380px', minWidth: 0, background: '#fff', border: '1px solid #e8eaef',
                 borderRadius: 10, boxShadow: '0px 3px 10px rgba(0,0,0,0.12)',
                 padding: '12px 0 24px', display: 'flex', flexDirection: 'column',
               }}>
