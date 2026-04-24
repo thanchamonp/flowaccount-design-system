@@ -220,10 +220,6 @@ export default function DashboardPage() {
                 ภาพรวมบริษัท
               </h1>
               <div style={{ display: 'flex', gap: 16, alignItems: 'center', marginRight: 40 }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 4, cursor: 'pointer' }}>
-                  <span style={{ fontSize: 14, color: '#2898cb' }}>แสดงเพิ่มเติม</span>
-                  <ChevronDownBlue />
-                </div>
                 <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
                   <FlagEN />
                   <span style={{ fontSize: 15, color: '#646e7a' }}>EN</span>
@@ -306,12 +302,6 @@ export default function DashboardPage() {
                             {i === 4 && (
                               <img src="/autokey-card.png" alt="AutoKey"
                                 style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' }} />
-                            )}
-                            {isHovered && (
-                              <div style={{
-                                position: 'absolute', bottom: 0, left: 0, right: 0,
-                                height: 4, background: '#2898cb',
-                              }} />
                             )}
                           </div>
                           <p style={{
