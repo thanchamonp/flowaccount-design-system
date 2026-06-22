@@ -62,7 +62,7 @@ export const InputTextDefault: Story = {
 export const InputTextAllStates: Story = {
   name: 'Input Text — All States',
   render: () => (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
       <div style={{ display: 'flex', gap: 16 }}>
         <FAInputText placeholder="Default" />
         <FAInputText placeholder="Hover" state="hover" />
@@ -152,7 +152,7 @@ export const InputField: Story = {
 export const InputFieldAllStates: Story = {
   name: 'Input Field — All States',
   render: () => (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
       <div style={{ display: 'flex', gap: 16 }}>
         <FAInputField label="Default" placeholder="Placeholder" />
         <FAInputField label="With Value" value="Input text" />

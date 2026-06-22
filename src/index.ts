@@ -1,3 +1,7 @@
+export * from './components/FABadge';
+export * from './components/FAToast';
+export * from './components/FALink';
+export * from './components/FATopicBadge';
 export * from './components/FAButton';
 export * from './components/FACard';
 export * from './components/FACheckbox';

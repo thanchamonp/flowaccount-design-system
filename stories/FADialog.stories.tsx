@@ -1,8 +1,10 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite';
-import { FADialogBox, FADialogBoxInput, FAPrintModal, FAOnboardingModal } from '../src/components/FADialog';
+import { FADialogBox, FADialogBoxInput, FAPrintModal } from '../src/components/FADialog';
 
 const meta = {
   title: 'FlowAccount/Dialog',
+  component: FADialogBox,
+  tags: ['autodocs'],
   parameters: {
     layout: 'centered',
     design: {
@@ -10,126 +12,84 @@ const meta = {
       url: 'https://www.figma.com/design/vBdphBiQ4gtgNXhp3MYV3n/MD_Test?node-id=199-696',
     },
   },
-} satisfies Meta;
+  argTypes: {
+    type:             { control: 'select',  options: ['success', 'danger', 'info'] },
+    title:            { control: 'text' },
+    body:             { control: 'text' },
+    cancelLabel:      { control: 'text' },
+    confirmLabel:     { control: 'text' },
+    showBody:         { control: 'boolean' },
+    showClose:        { control: 'boolean' },
+    bordered:         { control: 'boolean' },
+    showInput:        { control: 'boolean' },
+    inputLabel:       { control: 'text' },
+    inputPlaceholder: { control: 'text' },
+  },
+  args: {
+    type: 'success',
+    title: 'Title Text',
+    body: 'Body Text',
+    cancelLabel: 'Button',
+    confirmLabel: 'Button',
+    showBody: true,
+    showClose: true,
+    bordered: false,
+    showInput: false,
+    inputLabel: 'Body Text:',
+    inputPlaceholder: '',
+  },
+} satisfies Meta<typeof FADialogBox>;
 
 export default meta;
-type Story = StoryObj;
+type Story = StoryObj<typeof meta>;
 
 // ─── Dialog Box ─────────────────────────────────────────────
 
 export const DialogSuccess: Story = {
   name: 'Dialog — Success',
-  argTypes: {
-    type: { control: 'select', options: ['success', 'danger', 'info'] },
-    title: { control: 'text' },
-    body: { control: 'text' },
-    cancelLabel: { control: 'text' },
-    confirmLabel: { control: 'text' },
-    showBody: { control: 'boolean' },
-  },
-  args: {
-    type: 'success',
-    title: 'Title Text',
-    body: 'Body Text',
-    cancelLabel: 'Button',
-    confirmLabel: 'Button',
-    showBody: true,
-  } as any,
-  render: (args: any) => <FADialogBox {...args} />,
+  args: { type: 'success' },
 };
 
 export const DialogSuccessNoBody: Story = {
   name: 'Dialog — Success (Title Only)',
-  argTypes: {
-    type: { control: 'select', options: ['success', 'danger', 'info'] },
-    title: { control: 'text' },
-    cancelLabel: { control: 'text' },
-    confirmLabel: { control: 'text' },
-  },
-  args: {
-    type: 'success',
-    title: 'Title Text',
-    cancelLabel: 'Button',
-    confirmLabel: 'Button',
-    showBody: false,
-  } as any,
-  render: (args: any) => <FADialogBox {...args} />,
+  args: { type: 'success', showBody: false },
 };
 
 export const DialogSuccessInput: Story = {
   name: 'Dialog — Success with Input',
-  argTypes: {
-    title: { control: 'text' },
-    label: { control: 'text' },
-    placeholder: { control: 'text' },
-    cancelLabel: { control: 'text' },
-    confirmLabel: { control: 'text' },
-  },
-  args: {
-    title: 'Title Text',
-    label: 'Body Text:',
-    placeholder: '',
-    cancelLabel: 'Button',
-    confirmLabel: 'Button',
-  } as any,
-  render: (args: any) => <FADialogBoxInput {...args} />,
+  args: { type: 'success', showBody: false, showInput: true },
 };
 
 export const DialogDanger: Story = {
   name: 'Dialog — Danger',
-  argTypes: {
-    title: { control: 'text' },
-    body: { control: 'text' },
-    cancelLabel: { control: 'text' },
-    confirmLabel: { control: 'text' },
-    showBody: { control: 'boolean' },
-  },
-  args: {
-    type: 'danger',
-    title: 'Title Text',
-    body: 'Body Text',
-    cancelLabel: 'Button',
-    confirmLabel: 'Button',
-    showBody: true,
-  } as any,
-  render: (args: any) => <FADialogBox {...args} />,
+  args: { type: 'danger' },
 };
 
 export const DialogInfo: Story = {
   name: 'Dialog — Info',
-  argTypes: {
-    title: { control: 'text' },
-    body: { control: 'text' },
-    cancelLabel: { control: 'text' },
-    confirmLabel: { control: 'text' },
-    showBody: { control: 'boolean' },
-  },
-  args: {
-    type: 'info',
-    title: 'Title Text',
-    body: 'Body Text',
-    cancelLabel: 'Button',
-    confirmLabel: 'Button',
-    showBody: true,
-  } as any,
-  render: (args: any) => <FADialogBox {...args} />,
+  args: { type: 'info' },
 };
 
 export const DialogInfoNoBody: Story = {
   name: 'Dialog — Info (Title Only)',
-  argTypes: {
-    title: { control: 'text' },
-    cancelLabel: { control: 'text' },
-    confirmLabel: { control: 'text' },
-  },
-  args: {
-    type: 'info',
-    title: 'Title Text',
-    cancelLabel: 'Button',
-    confirmLabel: 'Button',
-    showBody: false,
-  } as any,
-  render: (args: any) => <FADialogBox {...args} />,
+  args: { type: 'info', showBody: false },
+};
+
+// ─── Bordered Dialog Box ────────────────────────────────────
+
+export const DialogBorderedInfo: Story = {
+  name: 'Dialog — Bordered Info',
+  args: { type: 'info', bordered: true },
+};
+
+export const DialogBorderedInfoNoBody: Story = {
+  name: 'Dialog — Bordered Info (Title Only)',
+  args: { type: 'info', bordered: true, showBody: false },
+};
+
+export const DialogBorderedDanger: Story = {
+  name: 'Dialog — Bordered Danger',
+  args: { type: 'danger', bordered: true },
 };
 
 export const DialogAllVariants: Story = {
@@ -142,6 +102,9 @@ export const DialogAllVariants: Story = {
       <FADialogBox type="danger" />
       <FADialogBox type="info" />
       <FADialogBox type="info" showBody={false} />
+      <FADialogBox type="info"   bordered />
+      <FADialogBox type="info"   bordered showBody={false} />
+      <FADialogBox type="danger" bordered />
     </div>
   ),
 };
@@ -237,29 +200,6 @@ export const PrintModalAllVariants: Story = {
   ),
 };
 
-// ─── Onboarding Modal ───────────────────────────────────────
-
-export const OnboardingModal: Story = {
-  name: 'Onboarding Modal',
-  argTypes: {
-    headline: { control: 'text' },
-    bodyText: { control: 'text' },
-    checkboxLabel: { control: 'text' },
-    buttonLabel: { control: 'text' },
-    totalSlides: { control: { type: 'number', min: 1, max: 10 } },
-    currentSlide: { control: { type: 'number', min: 0, max: 9 } },
-  },
-  args: {
-    headline: 'Headline',
-    bodyText: 'Body text',
-    checkboxLabel: 'Body text',
-    buttonLabel: 'Button',
-    totalSlides: 3,
-    currentSlide: 0,
-  } as any,
-  render: (args: any) => <FAOnboardingModal {...args} />,
-};
-
 // ─── All Dialogs ────────────────────────────────────────────
 
 export const AllDialogs: Story = {
@@ -271,7 +211,6 @@ export const AllDialogs: Story = {
       <FADialogBox type="info" />
       <FADialogBoxInput />
       <FAPrintModal />
-      <FAOnboardingModal />
     </div>
   ),
 };

@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useId, useState } from 'react';
 
 // ─── Types ─────────────────────────────────────────────────
 
@@ -26,18 +26,22 @@ export interface FASideMenuProps {
 
 // ─── Icons (from Figma) ────────────────────────────────────
 
-const DocActiveIcon = () => (
-  <svg width={16} height={16} viewBox="0 0 16 16" fill="none" style={{ flexShrink: 0 }}>
-    <defs>
-      <linearGradient id="fa-side-menu-grad" x1="16" y1="0" x2="0" y2="0">
-        <stop offset="0%" stopColor="#4481eb" />
-        <stop offset="100%" stopColor="#04befe" />
-      </linearGradient>
-    </defs>
-    <path d="M9.89062 1H4.3125C3.57422 1 3 1.60156 3 2.3125V13.6875C3 14.4258 3.57422 15 4.3125 15H12.1875C12.8984 15 13.5 14.4258 13.5 13.6875V4.60938C13.5 4.28125 13.3359 3.92578 13.0898 3.67969L10.8203 1.38281C10.5742 1.13672 10.2188 1 9.89062 1Z" fill="url(#fa-side-menu-grad)" />
-    <path d="M10 1V4.5H13.5" fill="rgba(255,255,255,0.35)" />
-  </svg>
-);
+const DocActiveIcon = () => {
+  const uid = useId();
+  const gradId = `sideMenuGrad-${uid}`;
+  return (
+    <svg width={16} height={16} viewBox="0 0 16 16" fill="none" style={{ flexShrink: 0 }}>
+      <defs>
+        <linearGradient id={gradId} x1="16" y1="0" x2="0" y2="0">
+          <stop offset="0%" stopColor="#4481eb" />
+          <stop offset="100%" stopColor="#04befe" />
+        </linearGradient>
+      </defs>
+      <path d="M9.89062 1H4.3125C3.57422 1 3 1.60156 3 2.3125V13.6875C3 14.4258 3.57422 15 4.3125 15H12.1875C12.8984 15 13.5 14.4258 13.5 13.6875V4.60938C13.5 4.28125 13.3359 3.92578 13.0898 3.67969L10.8203 1.38281C10.5742 1.13672 10.2188 1 9.89062 1Z" fill={`url(#${gradId})`} />
+      <path d="M10 1V4.5H13.5" fill="rgba(255,255,255,0.35)" />
+    </svg>
+  );
+};
 
 const DocIcon = () => (
   <svg width={16} height={16} viewBox="0 0 16 16" fill="none" style={{ flexShrink: 0 }}>

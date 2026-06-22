@@ -10,12 +10,13 @@
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js",
       "require": "./dist/index.cjs"
-    }
+    },
+    "./styles": "./dist/index.css"
   },
   "files": [
     "dist"
   ],
-  "sideEffects": false,
+  "sideEffects": ["*.css"],
   "peerDependencies": {
     "react": "^18.0.0 || ^19.0.0",
     "react-dom": "^18.0.0 || ^19.0.0"
@@ -24,6 +25,7 @@
     "dev": "next dev",
     "build": "next build",
     "build:lib": "tsup",
+    "prepare": "tsup",
     "start": "next start",
     "lint": "eslint",
     "storybook": "storybook dev -p 6006",

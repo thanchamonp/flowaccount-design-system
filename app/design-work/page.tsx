@@ -11,6 +11,11 @@ const designs = [
     title: 'CROP-141',
     description: 'CROP-141 design exploration',
   },
+  {
+    href: '/design-work/contact-modal',
+    title: 'Contact Modal',
+    description: 'รายชื่อผู้ติดต่อ — Contact creation modal with contact info and bank info sections',
+  },
 ];
 
 export default function DesignWorkPage() {

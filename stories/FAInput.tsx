@@ -186,7 +186,7 @@ export const FAInputField = ({
   label = 'Label',
   ...inputProps
 }: FAInputFieldProps) => (
-  <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+  <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
     <span style={{
       fontFamily: 'Sarabun, sans-serif', fontSize: 14, fontWeight: 500,
       lineHeight: '22px', color: '#000',

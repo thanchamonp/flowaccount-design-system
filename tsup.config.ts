@@ -1,4 +1,5 @@
 import { defineConfig } from 'tsup';
+import { copyFileSync, mkdirSync } from 'fs';
 
 export default defineConfig({
   entry: ['src/index.ts'],
@@ -11,5 +12,10 @@ export default defineConfig({
   external: ['react', 'react-dom'],
   banner: {
     js: '"use client";',
+  },
+  onSuccess: async () => {
+    mkdirSync('dist/fonts', { recursive: true });
+    copyFileSync('public/fonts/CSChatThaiUI.ttf', 'dist/fonts/CSChatThaiUI.ttf');
+    copyFileSync('src/index.css', 'dist/index.css');
   },
 });

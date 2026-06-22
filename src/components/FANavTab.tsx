@@ -1,32 +1,36 @@
 'use client';
 
-import { useState, type ReactNode } from 'react';
+import { useId, useState, type ReactNode } from 'react';
 
 // ─── Built-in Icons ─────────────────────────────────────────
 
-const DocIcon = ({ active = false }: { active?: boolean }) => (
-  <svg width={16} height={16} viewBox="0 0 16 16" fill="none" style={{ flexShrink: 0 }}>
-    {active ? (
-      <>
-        <defs>
-          <linearGradient id="docGrad" x1="0" y1="0" x2="16" y2="0">
-            <stop offset="0%" stopColor="#04befe" />
-            <stop offset="100%" stopColor="#4481eb" />
-          </linearGradient>
-        </defs>
-        <path d="M4 1h5.5L13 4.5V14a1 1 0 01-1 1H4a1 1 0 01-1-1V2a1 1 0 011-1z"
-          fill="url(#docGrad)" />
-        <path d="M9 1v4h4" fill="rgba(255,255,255,0.4)" />
-      </>
-    ) : (
-      <>
-        <path d="M4 1h5.5L13 4.5V14a1 1 0 01-1 1H4a1 1 0 01-1-1V2a1 1 0 011-1z"
-          stroke="#aab2bd" strokeWidth={1.2} fill="none" />
-        <path d="M9 1v4h4" stroke="#aab2bd" strokeWidth={1.2} fill="none" />
-      </>
-    )}
-  </svg>
-);
+const DocIcon = ({ active = false }: { active?: boolean }) => {
+  const uid = useId();
+  const gradId = `docGrad-${uid}`;
+  return (
+    <svg width={16} height={16} viewBox="0 0 16 16" fill="none" style={{ flexShrink: 0 }}>
+      {active ? (
+        <>
+          <defs>
+            <linearGradient id={gradId} x1="0" y1="0" x2="16" y2="0">
+              <stop offset="0%" stopColor="#04befe" />
+              <stop offset="100%" stopColor="#4481eb" />
+            </linearGradient>
+          </defs>
+          <path d="M4 1h5.5L13 4.5V14a1 1 0 01-1 1H4a1 1 0 01-1-1V2a1 1 0 011-1z"
+            fill={`url(#${gradId})`} />
+          <path d="M9 1v4h4" fill="rgba(255,255,255,0.4)" />
+        </>
+      ) : (
+        <>
+          <path d="M4 1h5.5L13 4.5V14a1 1 0 01-1 1H4a1 1 0 01-1-1V2a1 1 0 011-1z"
+            stroke="#aab2bd" strokeWidth={1.2} fill="none" />
+          <path d="M9 1v4h4" stroke="#aab2bd" strokeWidth={1.2} fill="none" />
+        </>
+      )}
+    </svg>
+  );
+};
 
 const AngleRightIcon = () => (
   <svg width={16} height={16} viewBox="0 0 16 16" fill="none" style={{ flexShrink: 0 }}>
